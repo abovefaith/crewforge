@@ -11,22 +11,35 @@
         </svg>
         Crewforge
       </a>
-      <nav aria-label="Main" class="-mx-1 overflow-x-auto">
-        <ul class="flex gap-1">
-          @for (link of links; track link.path) {
-            <li>
-              <a
-                [routerLink]="link.path"
-                routerLinkActive="bg-indigo-50 !text-indigo-700"
-                [routerLinkActiveOptions]="{ exact: link.exact }"
-                ariaCurrentWhenActive="page"
-                class="block rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                >{{ link.label }}</a
-              >
-            </li>
-          }
-        </ul>
-      </nav>
+      @if (auth.isSignedIn()) {
+        <nav aria-label="Main" class="-mx-1 overflow-x-auto">
+          <ul class="flex gap-1">
+            @for (link of links; track link.path) {
+              <li>
+                <a
+                  [routerLink]="link.path"
+                  routerLinkActive="bg-indigo-50 !text-indigo-700"
+                  [routerLinkActiveOptions]="{ exact: link.exact }"
+                  ariaCurrentWhenActive="page"
+                  class="block rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  >{{ link.label }}</a
+                >
+              </li>
+            }
+          </ul>
+        </nav>
+      }
+      @if (auth.user(); as user) {
+        <div class="ml-auto flex items-center gap-3 text-sm">
+          <span class="text-slate-600">
+            {{ user.name }}
+            <span class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-500">
+              {{ user.role | titlecase }}
+            </span>
+          </span>
+          <button type="button" (click)="auth.logout()" class="btn-ghost">Sign out</button>
+        </div>
+      }
     </div>
   </header>
 

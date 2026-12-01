@@ -1,0 +1,20 @@
+# Local PostgreSQL for the CrewForge API: `docker compose up -d`
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: crewforge
+      POSTGRES_PASSWORD: crewforge
+      POSTGRES_DB: crewforge
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U crewforge']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:

@@ -45,3 +45,17 @@ Thumbs.db
 
 # json-server working copy (generated from src/app/core/data/seed.json)
 /db.json
+
+# Secrets and local settings: database URLs, JWT_SECRET, ADMIN_PASSWORD.
+# Commit only the templates (e.g. server/.env.example).
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# API server (server/ also has its own .gitignore)
+/server/node_modules
+/server/dist
+/server/src/generated
+/server/coverage

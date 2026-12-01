@@ -15,7 +15,7 @@ import { environment } from '../../environments/environment';
         <span>
           Couldn't reach the API.
           @if (!demo) {
-            Is json-server running? Start it with
+            Is the API running? Start it with
             <code class="rounded bg-red-100 px-1">npm run api</code>.
           }
         </span>

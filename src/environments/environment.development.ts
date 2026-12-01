@@ -1,5 +1,6 @@
-/** Local development: talks to json-server (`npm run api`). */
+/** Local development against the real API (`npm run api`), which requires sign-in. */
 export const environment = {
   apiUrl: 'http://localhost:3000',
   useDemoBackend: false,
+  auth: true,
 };

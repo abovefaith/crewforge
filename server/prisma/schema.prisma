@@ -1,0 +1,112 @@
+// CrewForge data model.
+//
+// The REST API returns the same nested JSON the Angular app has always used
+// (person.skills[], project.requirements[], project.memberIds[]). In the database
+// those arrays are join tables with foreign keys, so deleting a skill, person or
+// project cleans up every reference to it. `position` keeps each array's order.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// What a signed-in user may do. Each role includes everything the roles below it can do.
+enum Role {
+  VIEWER /// read everything
+  EDITOR /// also create, edit and delete skills, people and projects
+  ADMIN  /// also manage user accounts
+}
+
+/// An account that can sign in to the API. Separate from Person (a team member being staffed).
+model User {
+  id           Int      @id @default(autoincrement())
+  /// Stored trimmed and lower-cased, so sign-in and uniqueness are case-insensitive.
+  email        String   @unique @db.VarChar(254)
+  name         String   @db.VarChar(80)
+  /// scrypt hash with its parameters and salt; never returned by the API.
+  passwordHash String   @map("password_hash")
+  role         Role     @default(VIEWER)
+  /// Embedded in every token. Incrementing it (e.g. on password change) revokes all tokens.
+  tokenVersion Int      @default(0) @map("token_version")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Skill {
+  id           Int                  @id @default(autoincrement())
+  name         String               @db.VarChar(40)
+  category     String               @db.VarChar(30)
+  ratings      PersonSkill[]
+  requirements ProjectRequirement[]
+
+  @@map("skills")
+}
+
+model Person {
+  id       Int             @id @default(autoincrement())
+  name     String          @db.VarChar(80)
+  /// Stored trimmed and lower-cased, so uniqueness is case-insensitive.
+  email    String          @unique @db.VarChar(254)
+  role     String          @db.VarChar(60)
+  skills   PersonSkill[]
+  projects ProjectMember[]
+
+  @@map("people")
+}
+
+/// A person's rating in one skill. level: 1 = Familiar, 2 = Proficient, 3 = Expert.
+model PersonSkill {
+  personId Int      @map("person_id")
+  skillId  Int      @map("skill_id")
+  level    Int      @db.SmallInt
+  position Int      @db.SmallInt
+  person   Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  skill    Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([personId, skillId])
+  @@index([skillId])
+  @@map("person_skills")
+}
+
+model Project {
+  id           Int                  @id @default(autoincrement())
+  name         String               @db.VarChar(60)
+  description  String               @default("") @db.VarChar(240)
+  requirements ProjectRequirement[]
+  members      ProjectMember[]
+
+  @@map("projects")
+}
+
+model ProjectRequirement {
+  projectId Int     @map("project_id")
+  skillId   Int     @map("skill_id")
+  minLevel  Int     @map("min_level") @db.SmallInt
+  position  Int     @db.SmallInt
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, skillId])
+  @@index([skillId])
+  @@map("project_requirements")
+}
+
+model ProjectMember {
+  projectId Int     @map("project_id")
+  personId  Int     @map("person_id")
+  position  Int     @db.SmallInt
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  person    Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, personId])
+  @@index([personId])
+  @@map("project_members")
+}
