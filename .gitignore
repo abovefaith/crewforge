@@ -42,3 +42,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# json-server working copy (generated from src/app/core/data/seed.json)
+/db.json

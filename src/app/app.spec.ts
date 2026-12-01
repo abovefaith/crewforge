@@ -1,24 +1,31 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
 
-describe('App', () => {
+describe('App shell', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
   });
 
-  it('should create the app', () => {
+  it('renders the brand and main navigation', async () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
+    TestBed.tick();
+    // Answer the workspace's initial data requests so the app can settle.
+    TestBed.inject(HttpTestingController)
+      .match(() => true)
+      .forEach((req) => req.flush([]));
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, my-angular-app');
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('header a')?.textContent).toContain('Crewforge');
+    const links = [...el.querySelectorAll('nav[aria-label="Main"] a')].map((a) =>
+      a.textContent?.trim(),
+    );
+    expect(links).toEqual(['Overview', 'People', 'Skills', 'Projects']);
   });
 });
