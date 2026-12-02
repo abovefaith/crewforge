@@ -197,6 +197,8 @@ The frontend tests cover the staffing algorithm, coverage analysis, project heal
 
 The API tests run every endpoint against a real PostgreSQL. They check that responses match what the frontend expects, along with validation, the 404/409 responses and cascading deletes. They also cover authentication: missing, forged and expired tokens, each role's permissions, user management, token revocation, the rate limit and creation of the first admin. They reset their database before each test, so set `TEST_DATABASE_URL` in `server/.env` to a separate schema, never to your dev data. For example, add `?schema=test` to your `DATABASE_URL`, or `&schema=test` if it already has query parameters.
 
+> **Using `prisma dev`?** It shares one database session across all connections, so a session setting changed by one client affects every other client. The test setup resets `search_path` after migrating the test schema for this reason. If `npm run api` ever fails with `migration persistence is not initialized`, or reports migrations as unapplied that are applied, restart the server: `npx --prefix server prisma dev stop crewforge`, then `npx --prefix server prisma dev start crewforge`. Run `start` again if `prisma dev ls` doesn't show it as running.
+
 ## Deployment
 
 Every push to `main` runs [CI](.github/workflows/ci.yml) and [deploys the demo](.github/workflows/deploy.yml) to GitHub Pages. CI runs the frontend tests and production build, and runs the API typecheck, build and e2e tests against a PostgreSQL service container. To turn deployment on, go to **Settings → Pages → Source → GitHub Actions** once.
