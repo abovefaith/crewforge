@@ -7,7 +7,7 @@
  */
 import 'dotenv/config';
 import { PrismaClient } from '../src/generated/prisma/client.js';
-import { createAdapter } from '../src/prisma/prisma.service.js';
+import { createAdapter, databaseSchema } from '../src/prisma/prisma.service.js';
 import { loadSeed } from './load-seed.js';
 
 const databaseUrl = process.env['DATABASE_URL'];
@@ -20,7 +20,7 @@ try {
   if (process.argv.includes('--if-empty') && (await prisma.skill.count()) > 0) {
     console.log('Database already has data; skipping seed.');
   } else {
-    const seed = await loadSeed(prisma);
+    const seed = await loadSeed(prisma, databaseSchema(databaseUrl));
     console.log(
       `Seeded ${seed.skills.length} skills, ${seed.people.length} people, ${seed.projects.length} projects.`,
     );

@@ -28,7 +28,7 @@ describe.skipIf(!testDatabaseUrl)('CrewForge API', () => {
   });
 
   beforeEach(async () => {
-    await loadSeed(t.prisma, seed);
+    await loadSeed(t.prisma, t.schema, seed);
   });
 
   describe('reads', () => {

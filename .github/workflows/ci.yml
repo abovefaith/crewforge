@@ -42,6 +42,7 @@ jobs:
         working-directory: server
     env:
       TEST_DATABASE_URL: postgresql://crewforge:crewforge@localhost:5432/crewforge?schema=test
+      PRISMA_HIDE_UPDATE_MESSAGE: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

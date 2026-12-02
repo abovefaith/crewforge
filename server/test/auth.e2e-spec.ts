@@ -19,7 +19,7 @@ describe.skipIf(!testDatabaseUrl)('Authentication', () => {
 
   beforeAll(async () => {
     t = await createTestApp();
-    await loadSeed(t.prisma, seed);
+    await loadSeed(t.prisma, t.schema, seed);
   });
 
   afterAll(async () => {
@@ -27,7 +27,7 @@ describe.skipIf(!testDatabaseUrl)('Authentication', () => {
   });
 
   beforeEach(async () => {
-    await t.prisma.$executeRaw`TRUNCATE users RESTART IDENTITY`;
+    await t.prisma.user.deleteMany();
     admin = await t.createUser(Role.ADMIN);
     editor = await t.createUser(Role.EDITOR);
     viewer = await t.createUser(Role.VIEWER);

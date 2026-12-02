@@ -25,10 +25,19 @@ export function readSeedFile(): SeedData {
   return JSON.parse(readFileSync(file, 'utf8')) as SeedData;
 }
 
-/** Replaces all data with `seed`, keeping its ids, in one transaction. */
-export async function loadSeed(prisma: PrismaClient, seed: SeedData = readSeedFile()) {
+/**
+ * Replaces all data with `seed`, keeping its ids, in one transaction. User accounts are kept.
+ *
+ * `schema` must be the schema the client is bound to (see `databaseSchema`): raw SQL is not
+ * schema-qualified by Prisma, so the statements below name it explicitly.
+ */
+export async function loadSeed(prisma: PrismaClient, schema: string, seed = readSeedFile()) {
+  const table = (name: string) => `"${schema}"."${name}"`;
+
   await prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`TRUNCATE skills, people, projects RESTART IDENTITY CASCADE`;
+    await tx.$executeRawUnsafe(
+      `TRUNCATE ${table('skills')}, ${table('people')}, ${table('projects')} RESTART IDENTITY CASCADE`,
+    );
 
     await tx.skill.createMany({ data: seed.skills });
 
@@ -63,9 +72,9 @@ export async function loadSeed(prisma: PrismaClient, seed: SeedData = readSeedFi
     });
 
     // Explicit ids were inserted, so move each id sequence past the highest one.
-    for (const table of ['skills', 'people', 'projects']) {
+    for (const name of ['skills', 'people', 'projects']) {
       await tx.$executeRawUnsafe(
-        `SELECT setval(pg_get_serial_sequence('${table}', 'id'), COALESCE(MAX(id), 0) + 1, false) FROM ${table}`,
+        `SELECT setval(pg_get_serial_sequence('${table(name)}', 'id'), COALESCE(MAX(id), 0) + 1, false) FROM ${table(name)}`,
       );
     }
   });

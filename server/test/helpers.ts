@@ -7,7 +7,7 @@ import { configureApp } from '../src/app.setup.js';
 import { AuthService } from '../src/auth/auth.service.js';
 import { hashPassword } from '../src/auth/password.js';
 import { Role } from '../src/generated/prisma/enums.js';
-import { PrismaService } from '../src/prisma/prisma.service.js';
+import { databaseSchema, PrismaService } from '../src/prisma/prisma.service.js';
 
 export const testDatabaseUrl = process.env['TEST_DATABASE_URL'];
 export const TEST_PASSWORD = 'correct horse battery staple';
@@ -33,11 +33,14 @@ export async function createTestApp(env: Record<string, string> = {}) {
   const prisma = app.get(PrismaService);
   const auth = app.get(AuthService);
   const server = app.getHttpServer();
-  await prisma.$executeRaw`TRUNCATE users RESTART IDENTITY`;
+  // Model API rather than raw SQL: Prisma qualifies it with the test schema.
+  await prisma.user.deleteMany();
 
   return {
     app,
     prisma,
+    /** The test schema, for raw SQL (which Prisma does not schema-qualify). */
+    schema: databaseSchema(testDatabaseUrl!),
     /** Unauthenticated client. */
     anon: () => request(server),
     /** Client that sends `Authorization: Bearer <token>` on every request. */
