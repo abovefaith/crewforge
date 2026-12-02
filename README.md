@@ -4,7 +4,7 @@
 
 Crewforge is a team skills matrix with an auto-staffing engine. Rate each teammate's skills, describe what a project needs, and Crewforge suggests the smallest team that covers every requirement while spreading work across people who are less busy.
 
-> **Live demo:** _add your GitHub Pages URL here after the first deploy_. The demo runs entirely in the browser, so there's no sign-up and no server.
+> **Live demo:** [abovefaith.github.io/crewforge](https://abovefaith.github.io/crewforge/). The demo runs entirely in the browser, so there's no sign-up and no server.
 
 ![Overview dashboard](docs/screenshots/overview.png)
 
